@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Prediction Results</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .result-card.smoking::before {
+            background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .result-card.drinking::before {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .card-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            margin: 0 auto 25px;
+            position: relative;
+        }
+
+        .smoking .card-icon {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+        }
+
+        .drinking .card-icon {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.4);
+        }
+
+        .card-title {
+            font-size: 1.3em;
+            color: #333;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .prediction {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .prediction-value {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .smoking .prediction-value {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .drinking .prediction-value {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 12px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 10px;
+            position: relative;
+            animation: fillBar 1.5s ease-out;
+        }
+
+        @keyframes fillBar {
+            from {
+                width: 0%;
+            }
+        }
+
+        .smoking .confidence-fill {
+            background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .drinking .confidence-fill {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .confidence-text {
+            text-align: center;
+            font-size: 1.1em;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .confidence-text strong {
+            color: #333;
+            font-size: 1.3em;
+        }
+
+        .input-summary {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .input-summary h2 {
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 30px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .input-summary h2 i {
+            color: #667eea;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+        }
+
+        .input-item {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .input-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .input-value {
+            font-size: 1.3em;
+            color: #333;
+            font-weight: 700;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 18px 40px;
+            border-radius: 15px;
+            border: none;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .disclaimer {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 30px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .disclaimer i {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+            }
+            50% {
+                box-shadow: 0 10px 50px rgba(245, 87, 108, 0.6);
+            }
+            100% {
+                box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+            }
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .status-good {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-clipboard-check"></i> Your Health Analysis Results</h1>
+            <p>AI-Powered Health Behavior Prediction</p>
+        </div>
+
+        <div class="results-grid">
+            <!-- Smoking Result -->
+            <div class="result-card smoking">
+                <div class="card-icon pulse">
+                    <i class="fas fa-smoking-ban"></i>
+                </div>
+                <h3 class="card-title">Smoking Status Prediction</h3>
+                <div class="prediction">
+                    <div class="prediction-value">{{ results.smoking_status }}</div>
+                    {% if results.smoking_status == 'Never Smoked' %}
+                        <span class="status-badge status-good">Healthy Status</span>
+                    {% elif results.smoking_status == 'Former Smoker' %}
+                        <span class="status-badge status-warning">Monitor Health</span>
+                    {% else %}
+                        <span class="status-badge status-danger">High Risk</span>
+                    {% endif %}
+                </div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: {{ results.smoking_confidence }}%;"></div>
+                </div>
+                <p class="confidence-text">Confidence: <strong>{{ results.smoking_confidence }}%</strong></p>
+            </div>
+
+            <!-- Drinking Result -->
+            <div class="result-card drinking">
+                <div class="card-icon pulse">
+                    <i class="fas fa-wine-glass-alt"></i>
+                </div>
+                <h3 class="card-title">Drinking Status Prediction</h3>
+                <div class="prediction">
+                    <div class="prediction-value">{{ results.drinking_status }}</div>
+                    {% if results.drinking_status == 'Non-Drinker' %}
+                        <span class="status-badge status-good">Healthy Status</span>
+                    {% else %}
+                        <span class="status-badge status-warning">Monitor Intake</span>
+                    {% endif %}
+                </div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: {{ results.drinking_confidence }}%;"></div>
+                </div>
+                <p class="confidence-text">Confidence: <strong>{{ results.drinking_confidence }}%</strong></p>
+            </div>
+        </div>
+
+        <!-- Input Summary -->
+        <div class="input-summary">
+            <h2>
+                <i class="fas fa-chart-line"></i>
+                Your Health Profile
+            </h2>
+            <div class="input-grid">
+                <div class="input-item">
+                    <div class="input-label"><i class="fas fa-venus-mars"></i> Gender</div>
+                    <div class="input-value">{{ results.input_data.sex }}</div>
+                </div>
+                <div class="input-item">
+                    <div class="input-label"><i class="fas fa-birthday-cake"></i> Age</div>
+                    <div class="input-value">{{ results.input_data.age }} years</div>
+                </div>
+                <div class="input-item">
+                    <div class="input-label"><i class="fas fa-ruler-vertical"></i> Height</div>
+                    <div class="input-value">{{ results.input_data.height }} cm</div>
+                </div>
+                <div class="input-item">
+                    <div class="input-label"><i class="fas fa-weight"></i> Weight</div>
+                    <div class="input-value">{{ results.input_data.weight }} kg</div>
+                </div>
+                <div class="input-item">
+                    <div class="input-label"><i class="fas fa-circle"></i> Waistline</div>
+                    <div class="input-value">{{ results.input_data.waistline }} cm</div>
+                </div>
+                <div class="input-item">
+                    <div class="input-label"><i class="fas fa-heartbeat"></i> SBP</div>
+                    <div class="input-value">{{ results.input_data.sbp }} mmHg</div>
+                </div>
+                <div class="input-item">
+                    <div class="input-label"><i class="fas fa-heartbeat"></i> DBP</div>
+                    <div class="input-value">{{ results.input_data.dbp }} mmHg</div>
+                </div>
+                <div class="input-item">
+                    <div class="input-label"><i class="fas fa-tint"></i> Blood Sugar</div>
+                    <div class="input-value">{{ results.input_data.blds }} mg/dL</div>
+                </div>
+                <div class="input-item">
+                    <div class="input-label"><i class="fas fa-vial"></i> Gamma GTP</div>
+                    <div class="input-value">{{ results.input_data.gamma_gtp }} U/L</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="/" class="btn btn-primary">
+                <i class="fas fa-redo"></i>
+                New Analysis
+            </a>
+            <button onclick="window.print()" class="btn btn-secondary">
+                <i class="fas fa-print"></i>
+                Print Results
+            </button>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+            <i class="fas fa-exclamation-triangle"></i>
+            <p>
+                <strong>Medical Disclaimer:</strong> This prediction is based on AI analysis and should not be considered 
+                as a medical diagnosis. Please consult with healthcare professionals for accurate medical advice and 
+                health assessments. These results are for informational purposes only.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Add print styles
+        window.addEventListener('beforeprint', function() {
+            document.body.style.background = 'white';
+        });
+
+        window.addEventListener('afterprint', function() {
+            document.body.style.background = 'linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%)';
+        });
+
+        // Animate confidence bars on load
+        window.addEventListener('load', function() {
+            const fills = document.querySelectorAll('.confidence-fill');
+            fills.forEach(fill => {
+                fill.style.transition = 'width 1.5s ease-out';
+            });
+        });
+    </script>
+</body>
+</html>
